@@ -1,7 +1,7 @@
 # Assert families
 
 Every entry point takes the value under test and returns an assert object. Methods
-chain. All of them are read from gdUnit4 6.2.1 source.
+chain. All of them are read from gdUnit4 6.2.3 source.
 
 Shared by every family: `is_null`, `is_not_null`, `is_equal`, `is_not_equal`,
 `override_failure_message`, `append_failure_message`.
@@ -36,7 +36,8 @@ one to reach for after physics ran.
 `is_empty` `is_not_empty` `is_same` `is_not_same` `has_size` `contains`
 `contains_exactly` `contains_exactly_in_any_order` `contains_same`
 `contains_same_exactly` `contains_same_exactly_in_any_order` `not_contains`
-`not_contains_same` `extract` `extractv`
+`not_contains_same` `extract` `extractv` `is_equal_ignoring_case`
+`is_not_equal_ignoring_case`
 
 `contains` means "at least these". `contains_exactly` means same elements, same
 order, nothing else. The `_same` variants compare by reference instead of value.
@@ -111,6 +112,9 @@ to stderr, so a CI step that fails on any output fails on that test (`ci.md`).
 
 ## assert_failure
 
+`is_success` `is_failed` `has_line` `has_message` `contains_message`
+`starts_with_message` `has_stack_trace`
+
 Asserts that an assertion itself fails. Used to test custom assertions.
 
 ```gdscript
@@ -118,6 +122,7 @@ Asserts that an assertion itself fails. Used to test custom assertions.
 ```
 
 Chain `has_message(...)` after `is_failed()` to pin the failure text as well.
+When the assertion inside is awaited, use `await assert_failure_await(...)` instead.
 
 ## assert_that
 

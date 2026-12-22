@@ -33,6 +33,9 @@ is in `reports/`.
 Without `-c` the runner is fail-fast: `_executor.fail_fast(true)` in
 `GdUnitTestCIRunner._ready()`. Use `-c` in CI so one break does not hide the rest.
 
+A path that holds no suite, or does not exist, exits **0** with "No test cases found".
+Under `--quiet` even that line is gone. Check a new `-a` path once without `--quiet`.
+
 ## Exit codes
 
 | Code | Meaning |
@@ -41,11 +44,11 @@ Without `-c` the runner is fail-fast: `_executor.fail_fast(true)` in
 | 100 | a test failed |
 | 101 | orphan nodes detected, tests otherwise passed |
 | 103 | headless mode refused |
-| 104 | Godot version not supported |
+| 104 | Godot older than 4.3; read from the source, not run |
 | 105 | a test script failed to parse |
 
 101 is the one people miss. Every test passed and the run still fails; under
-`--quiet` nothing says so but the exit code. Check the exit code, not the log.
+`--quiet` the report is gone and Godot prints only a leak warning. Check the exit code, not the log.
 
 ## Reports
 
@@ -55,28 +58,33 @@ JUnit.
 
 ## The display problem
 
-Action events and key events work under `--headless`. Mouse picking on `Control`
-nodes does not. Two ways out:
+Input works under `--headless`: action events, key events, and mouse clicks at a
+converted position (`traps.md`, 3). Drawing does not, so a test that reads pixels
+fails. Two ways out:
 
-1. Run the whole thing under a virtual display: `xvfb-run -a godot --quiet -s ...`
-   and drop `--ignoreHeadlessMode`.
+1. Run the whole thing under a virtual display:
+   `xvfb-run -a godot --quiet --audio-driver Dummy -s ...` and drop
+   `--ignoreHeadlessMode`.
 2. Skip the display-dependent tests:
 
 ```gdscript
-func test_clicking_the_button_emits_started(
-	_do_skip: bool = DisplayServer.get_name() == "headless",
-	_skip_reason: String = "mouse picking needs a real display server"
+func test_the_menu_is_drawn(
+	_do_skip: bool = DisplayServer.get_name() == "headless", _skip_reason: String = "headless renders no image"
 ) -> void:
 ```
 
 This project does both, so the suite is green either way.
 
+`--audio-driver Dummy` is for a runner with no sound card. Under a virtual display Godot
+tries the real drivers and prints their errors, which fails a silent check. `--headless`
+uses the dummy driver already.
+
 ## Strict typing next to gdUnit4
 
-The project sets all 49 GDScript warnings to error. The addon is not held to
+The project sets all 50 GDScript warnings to error. The addon is not held to
 them: Godot's default `directory_rules` is `{"res://addons": 0}`. Leave it, and
 leave the legacy `exclude_addons` key out — Godot folds it into `directory_rules`,
-and measured on 4.7.2, `false` there made an addon script fail.
+and measured on 4.8, `false` there made an addon script fail.
 
 Game code follows the `godot-code-style` skill and suppresses nothing. A value it
 does not want goes into a typed `_`-prefixed throwaway:
@@ -87,7 +95,7 @@ does not want goes into a typed `_`-prefixed throwaway:
 ```
 
 `move_and_slide()` returns `bool` and `Signal.connect()` returns `int`. Typing
-either throwaway as `Error` does not compile. Measured on 4.7.2.
+either throwaway as `Error` does not compile. Measured on 4.8.
 
 Test suites relax at most two warnings file-wide, and only the ones they use:
 
@@ -113,7 +121,7 @@ it from every suite broke nothing.
   run: sudo apt-get update && sudo apt-get install -y xvfb
 
 - name: Install gdtoolkit
-  run: pip install "gdtoolkit==4.5.0"
+  run: pip install "gdtoolkit==4.8.0"
 
 - name: Import assets
   working-directory: godot
@@ -169,7 +177,7 @@ it from every suite broke nothing.
 
 - name: Upload the reports
   if: failure()
-  uses: actions/upload-artifact@v4
+  uses: actions/upload-artifact@v7
   with:
     name: gdunit4-reports
     path: godot/reports/
@@ -182,13 +190,13 @@ nothing past the banner, and a script that fails to parse can print its error an
 still exit 0.
 
 `run_tests.sh` picks `xvfb-run` when there is no display, so the first leg runs the
-mouse test for real and the second proves the suite is green headless too. It
+render test for real and the second proves the suite is green headless too. It
 passes `--quiet`, so a green run is silent; the reports are uploaded when a step
 fails, because a quiet failure carries only its exit code.
 
 The silent launch is the first test, and it is required. It runs the main scene
 and parses only what that scene reaches: two of the thirteen scripts here.
-Measured on 4.7.2, an `untyped_declaration` planted in a script the main scene
+Measured on 4.8, an `untyped_declaration` planted in a script the main scene
 never loads printed nothing and the launch passed. The compile step and the
 suites cover the rest.
 
@@ -205,7 +213,7 @@ arrives as exit 105 "failed to parse" rather than as a test failure.
 A test that asserts a `push_error` or `push_warning` fails this CI. gdUnit4
 captures the message, and Godot still prints it to stderr, `--quiet` or not;
 `Engine.print_error_messages = false` hides it from gdUnit4 too. Measured on
-4.7.2. So `asserts_test.gd` asserts `is_success()` on a call that reports nothing.
+4.8. So `asserts_test.gd` asserts `is_success()` on a call that reports nothing.
 
 `apt-get update` before the install is not optional. Package lists on a hosted
 runner go stale and the install 404s without it.

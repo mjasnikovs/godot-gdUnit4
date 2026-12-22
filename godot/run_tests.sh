@@ -1,13 +1,14 @@
 #!/usr/bin/env bash
 # Runs every gdUnit4 suite in res://test.
-# Uses a virtual display when one is available, so the UI click test really runs.
-# Set GDUNIT_HEADLESS=1 to force the headless run; the UI click test then skips.
+# Uses a virtual display when one is available, so the render test really runs.
+# Set GDUNIT_HEADLESS=1 to force the headless run; the render test then skips.
 set -euo pipefail
 
 cd "$(dirname "$0")"
 GODOT="${GODOT_BIN:-godot}"
+# A CI runner has no sound card, and Godot prints errors about it without the Dummy driver.
 # --quiet keeps a pass silent. A failure is the exit code; its detail is in reports/.
-ARGS=(--quiet -s addons/gdUnit4/bin/GdUnitCmdTool.gd -c -a res://test)
+ARGS=(--quiet --audio-driver Dummy -s addons/gdUnit4/bin/GdUnitCmdTool.gd -c -a res://test)
 
 if [ -n "${GDUNIT_HEADLESS:-}" ]; then
 	exec "$GODOT" --headless "${ARGS[@]}" --ignoreHeadlessMode

@@ -23,18 +23,14 @@ func test_pressing_the_button_emits_started() -> void:
 	await assert_signal(menu).is_emitted("started")
 
 
-# A real click needs a real display server. do_skip is an expression evaluated
-# at discovery, so the test reports as skipped under --headless instead of
-# failing. Run the suite through xvfb-run to actually exercise it.
-func test_clicking_the_button_emits_started(
-	_do_skip: bool = DisplayServer.get_name() == "headless",
-	_skip_reason: String = "mouse picking needs a real display server"
-) -> void:
+# A click works under --headless too, as long as the position is converted.
+func test_clicking_the_button_emits_started() -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MENU_SCENE_PATH)
 	var menu: Menu = monitor_signals(runner.scene())
 
 	# Mouse positions are window pixels. The project stretches a 320x180
-	# viewport into a 960x540 window, so canvas coordinates miss by 3x.
+	# viewport into a 960x540 window, so canvas coordinates miss by 3x. Under
+	# --headless the window is 64x64, so a hardcoded multiplier misses as well.
 	# get_screen_transform converts the button's rect into what the runner wants.
 	var center: Vector2 = menu.get_viewport().get_screen_transform() * menu.play_button.get_global_rect().get_center()
 	runner.set_mouse_position(center)
@@ -44,3 +40,14 @@ func test_clicking_the_button_emits_started(
 	runner.simulate_mouse_button_pressed(MOUSE_BUTTON_LEFT)
 	await runner.simulate_frames(2)
 	await assert_signal(menu).is_emitted("started")
+
+
+# Headless draws nothing, so this one needs a display. do_skip is an expression
+# evaluated at discovery, so the test reports as skipped instead of failing.
+func test_the_menu_is_drawn(
+	_do_skip: bool = DisplayServer.get_name() == "headless", _skip_reason: String = "headless renders no image"
+) -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MENU_SCENE_PATH)
+	await runner.simulate_frames(2)
+	var image: Image = runner.scene().get_viewport().get_texture().get_image()
+	assert_object(image).is_not_null()

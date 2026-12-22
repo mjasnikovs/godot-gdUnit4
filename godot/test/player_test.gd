@@ -38,7 +38,7 @@ func test_pick_up_emits_on_the_live_scene() -> void:
 	await assert_signal(player).is_emitted("picked_up", ["torch"])
 
 
-# Action events work under --headless too; only mouse picking needs a display.
+# Action events work under --headless too.
 # simulate_action_pressed presses AND releases in one call, so holding a
 # direction needs press / frames / release.
 func test_held_direction_drives_the_body() -> void:

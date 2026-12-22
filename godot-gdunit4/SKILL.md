@@ -14,8 +14,11 @@ description: >
 
 # gdUnit4 test suites (Godot 4)
 
-Verified against Godot 4.7.2 and gdUnit4 6.2.1 by building the project in `godot/`
-and running it. 49 test cases, green headless and under a display.
+Verified against Godot 4.8 and gdUnit4 6.2.3 by building the project in `godot/`
+and running it. 50 test cases, green headless and under a display.
+
+On Godot 4.8, do not stay on gdUnit4 6.2.1. Its mocks work, but each one prints
+`ERROR: Parameter "type" is null`. 6.2.3 prints nothing.
 
 A test suite is one script that `extends GdUnitTestSuite`. Every function named
 `test_*` is a test. There is no registration, no manifest, no runner class.
@@ -91,7 +94,7 @@ func before_test() -> void:
 
 `auto_free` releases the object when the test ends. A `Node` created without it
 survives the test and gdUnit4 reports **orphan nodes**: exit code 101 while every
-test passed, and under `--quiet` the exit code is the only sign. A `RefCounted` needs no `auto_free`.
+test passed. Under `--quiet` the only other sign is a leak warning Godot prints at exit. A `RefCounted` needs no `auto_free`.
 
 ## The assert families
 
@@ -124,7 +127,7 @@ func test_damaged_signal_carries_amount() -> void:
 ```
 
 `is_not_emitted` has nothing to wait for, so it burns the whole timeout — 2000ms
-by default. Measured: 2s 10ms, against 102ms with `wait_until(100)`.
+by default. Measured: 2s 9ms, against 112ms with `wait_until(100)`.
 
 ```gdscript
 	await assert_signal(monitored).wait_until(100).is_not_emitted("died")
@@ -223,21 +226,24 @@ mouse at window (60,60). Let Godot do the maths:
 	runner.set_mouse_position(center)
 ```
 
-Mouse picking needs a real display server. Under `--headless`,
-`gui_get_hovered_control()` returns null and clicks land nowhere. Action events and
-key events **do** work headless — measured, and contrary to the framework's own
-warning banner.
+Action events, key events and mouse clicks all work under `--headless` — measured, and
+contrary to the framework's own warning banner. The headless window is 64x64, so a
+hardcoded window position misses there. The conversion above lands in both.
 
 ## Skipping a test that needs a display
 
+Headless draws nothing, so a test that reads pixels has to skip there.
 `do_skip` is an expression evaluated at discovery. Prefix both arguments with an
 underscore so they do not read as unused parameters.
 
 ```gdscript
-func test_clicking_the_button_emits_started(
-	_do_skip: bool = DisplayServer.get_name() == "headless",
-	_skip_reason: String = "mouse picking needs a real display server"
+func test_the_menu_is_drawn(
+	_do_skip: bool = DisplayServer.get_name() == "headless", _skip_reason: String = "headless renders no image"
 ) -> void:
+	var runner: GdUnitSceneRunner = scene_runner(MENU_SCENE_PATH)
+	await runner.simulate_frames(2)
+	var image: Image = runner.scene().get_viewport().get_texture().get_image()
+	assert_object(image).is_not_null()
 ```
 
 Headless reports it as skipped and exits 0. Under `xvfb-run` it runs for real.
@@ -284,7 +290,7 @@ stops the test from running.
 
 ```sh
 godot --headless --quiet -s addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -c -a res://test
-xvfb-run -a godot --quiet -s addons/gdUnit4/bin/GdUnitCmdTool.gd -c -a res://test
+xvfb-run -a godot --quiet --audio-driver Dummy -s addons/gdUnit4/bin/GdUnitCmdTool.gd -c -a res://test
 ```
 
 Headless is refused without `--ignoreHeadlessMode` (exit 103). `-c` is not
@@ -292,7 +298,10 @@ optional in practice: without it the runner is **fail-fast** and stops at the
 first failing test, so the run looks small rather than truncated. `--quiet` is
 Godot's: it drops gdUnit4's report from stdout, so a pass prints nothing past the
 banner. Errors still reach stderr, the exit code is the verdict, and
-`reports/` holds the detail.
+`reports/` holds the detail. `--audio-driver Dummy` stops Godot printing sound card
+errors on a machine without one; `--headless` implies it.
+
+A path with no suites in it **exits 0**. A typo in `-a` looks like a pass.
 
 | Exit | Meaning |
 |---|---|

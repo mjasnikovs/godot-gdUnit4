@@ -1,12 +1,13 @@
 # The measurements
 
-Every number here came from running `godot/` on Godot 4.7.2 with gdUnit4 6.2.1.
+Every number here came from running `godot/` on Godot 4.8 with gdUnit4 6.2.3.
 Method after each claim.
 
 ## 1. Strict warnings stop the test file from loading
 
-Measured with 23 GDScript warnings set to error (the project now sets all 49), adding one ordinary test suite
-produced 13 parse errors and exit code **105**:
+Measured with all 50 warnings set to error: `health_test.gd` without its two ignore
+lines produced 16 parse errors and exit code **105**. The third error below is from a
+suite that casts:
 
 ```
 Parse Error: The function "is_equal()" returns a value that will be discarded if not used.
@@ -52,11 +53,16 @@ With `--ignoreHeadlessMode`, measured on the project's own suites:
 |---|---|---|
 | `simulate_action_press` | works | works |
 | `simulate_key_press` | works | works |
-| mouse click on a `Button` | **fails** | works |
+| mouse click on a `Button`, converted position | works | works |
+| mouse click on a `Button`, position hardcoded as `(210, 108)` | **misses** | works |
 
-Under `--headless`, `gui_get_hovered_control()` returned `<Object#null>` with the
-mouse inside the button's rect. Under `xvfb-run` the same call returned the
-`Button`. The framework's banner is too broad: only GUI picking needs a display.
+The framework's banner is wrong about input. What differs is the window: under
+`--headless` it is 64x64, not the 960x540 the project asks for, so `(210, 108)` is
+outside it. The converted position there is `(14, 21.2)`, and the click lands. An
+earlier version of this page blamed the display; it had clicked the wrong pixel.
+
+What headless cannot do is draw. `get_viewport().get_texture().get_image()` returns
+null and prints an error. A test that reads pixels needs a display.
 
 ## 4. Mouse coordinates are window pixels
 
@@ -68,7 +74,7 @@ canvas centre `(70, 36)` hovered the parent `Control`, not the button. Clicking 
 `(210, 108)` hovered the `Button`.
 
 `get_viewport().get_screen_transform() * rect.get_center()` returned exactly
-`(210, 108)`. Use it instead of a hardcoded multiplier.
+`(210, 108)`. Use it instead of a hardcoded multiplier, which also breaks headless (3).
 
 ## 5. simulate_action_pressed presses and releases
 
@@ -91,12 +97,12 @@ Same shape for `simulate_key_pressed` and `simulate_mouse_button_pressed`.
 
 | Call | Measured |
 |---|---|
-| `await assert_signal(m).is_not_emitted("died")` | 2s 10ms |
-| `await assert_signal(m).wait_until(100).is_not_emitted("died")` | 102ms |
+| `await assert_signal(m).is_not_emitted("died")` | 2s 9ms |
+| `await assert_signal(m).wait_until(100).is_not_emitted("died")` | 112ms |
 
 There is nothing to wait for, so it waits out the default 2000ms. Two of them made
-the health suite take 4s 28ms. With `wait_until(100)` on both, the whole run
-finished in **1s 128ms**. Measured when the project had 41 cases.
+the health suite take 4s 41ms. With `wait_until(100)` on both, the same suite
+finished in **267ms**.
 
 ## 7. An orphan node passes the test and fails the run
 
@@ -104,12 +110,13 @@ A `Health.new()` without `auto_free`, run without `--quiet` so the report shows:
 
 ```
 WARNING: Detected 1 possible orphan nodes.
-Statistics: 1 test cases | 0 errors | 0 failures | 1 orphans | PASSED
+Statistics: 1 test cases | 0 errors | 0 failures | 0 flaky | 0 skipped | 1 orphans | PASSED 14ms
 Exit code: 101
 ```
 
-The test says PASSED, and under `--quiet` it says nothing at all. Only the exit code
-says otherwise. CI that checks for a non-zero exit catches it; CI that greps for
+The test says PASSED. Under `--quiet` that report is gone, and Godot prints one leak
+warning at exit: `WARNING: 1 ObjectDB instance was leaked at exit`. The exit code is
+what says the run failed. CI that checks for a non-zero exit catches it; CI that greps for
 "FAILED" does not.
 
 `RefCounted` subjects never orphan. Mocks and spies of `Node` subclasses do not
@@ -132,7 +139,7 @@ Invalid assignment of property or key '_iteration_index' ... on a base object of
 `fuzzer := Fuzzers.rand_str(1, 12)` works. The price is one
 `@warning_ignore("inferred_declaration")` on that test function.
 
-Only the fuzzer is affected. Measured on 4.7.2: `_test_parameters: Array = [...]`,
+Only the fuzzer is affected. Measured on 4.8: `_test_parameters: Array = [...]`,
 `fuzzer_iterations: int = 50`, `_do_skip: bool = ...` and `_skip_reason: String = ...`
 all run, so they are typed.
 
@@ -155,7 +162,7 @@ error.
 
 `@export var health: Health` written into the `.tscn` as `health = NodePath("Health")`
 reads back as `<null>` after `PackedScene.instantiate()` — **when the node line
-lacks the `node_paths` header**. Measured on 4.7.2, before and after the scene
+lacks the `node_paths` header**. Measured on 4.8, before and after the scene
 enters the tree.
 
 With the header it resolves on `instantiate()`:

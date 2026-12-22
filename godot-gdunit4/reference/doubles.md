@@ -29,12 +29,13 @@ The second argument is the mode:
 |---|---|
 | `RETURN_DEFAULTS`, the default | returns the type default |
 | `CALL_REAL_FUNC` | runs the real body |
-| `RETURN_DEEP_STUB` | returns a mock where the method returns an object |
+
+`RETURN_DEEP_STUB` exists too, but gdUnit4 6.2.3 does not implement it. Measured: a
+method that returns a `Weapon` still answered `null`. Stub that method instead.
 
 ```gdscript
 	var fake: Weapon = mock(Weapon)
 	var real_body: Weapon = mock(Weapon, CALL_REAL_FUNC)
-	var deep: Weapon = mock(Weapon, RETURN_DEEP_STUB)
 ```
 
 A mock of a `Node` subclass does not need `auto_free`. gdUnit4 releases doubles
@@ -108,6 +109,11 @@ any_string()     any_color()      any_vector()     any_vector2()
 any_vector2i()   any_vector3()    any_vector3i()   any_vector4()
 any_vector4i()   any_rect2()      any_plane()      any_quat()
 any_aabb()       any_basis()      any_transform_2d()  any_transform_3d()
+any_object()     any_array()      any_dictionary() any_node_path()
+any_rid()        any_class(clazz)
+any_packed_byte_array()     any_packed_color_array()    any_packed_string_array()
+any_packed_int32_array()    any_packed_int64_array()    any_packed_float32_array()
+any_packed_float64_array()  any_packed_vector2_array()  any_packed_vector3_array()
 ```
 
 A matcher is not the parameter's type, so it cannot go through a receiver typed
@@ -135,5 +141,5 @@ local, so the next call is checked like any other:
 ```
 
 `as Weapon` trips `unsafe_cast`. The typed declaration does not. Measured on
-4.7.2: with typed locals, no suite needs `unsafe_method_access` file-wide. Only a
+4.8: with typed locals, no suite needs `unsafe_method_access` file-wide. Only a
 verify with an argument matcher keeps it, on one line.

@@ -14,11 +14,11 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Install Godot
         run: |
-          VERSION=4.7.2
+          VERSION=4.8
           curl -fsSL -o godot.zip \
             "https://github.com/godotengine/godot/releases/download/${VERSION}-stable/Godot_v${VERSION}-stable_linux.x86_64.zip"
           unzip -q godot.zip
@@ -30,7 +30,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y xvfb
 
       - name: Install gdtoolkit
-        run: pip install "gdtoolkit==4.5.0"
+        run: pip install "gdtoolkit==4.8.0"
 
       - name: Import assets
         working-directory: godot
@@ -86,7 +86,7 @@ jobs:
 
       - name: Upload the reports
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: gdunit4-reports
           path: godot/reports/

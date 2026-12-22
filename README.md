@@ -1,13 +1,13 @@
 # Godot gdUnit4
 
 Reference test suites for [gdUnit4](https://github.com/godot-gdunit-labs/gdUnit4),
-the unit testing framework for Godot 4. GDScript only. Godot 4.7, gdUnit4 6.2.1.
+the unit testing framework for Godot 4. GDScript only. Godot 4.8, gdUnit4 6.2.3.
 
 Every claim in this repo was measured against the working project in `godot/`, not
-copied from the docs. Two of them contradict the framework's own warning banner,
-and where they do, the measurement is shown.
+copied from the docs. The framework's own banner says input does not work headless.
+It does, mouse clicks included, and the measurement is shown.
 
-49 test cases across seven suites, green under `--headless` and under `xvfb-run`.
+50 test cases across seven suites, green under `--headless` and under `xvfb-run`.
 
 ## How it works
 
@@ -31,7 +31,7 @@ func test_damage_never_goes_below_zero() -> void:
 	assert_int(health.c_health).is_equal(0).is_not_negative()
 ```
 
-That `@warning_ignore_start` line is not decoration. This project sets all 49
+That `@warning_ignore_start` line is not decoration. This project sets all 50
 GDScript warnings to error, and without it the test file does not load at all. A
 suite that awaits adds a second, for `redundant_await`.
 
@@ -54,7 +54,7 @@ Trap 1 is the one that stops you starting. Trap 7 is the one that ships.
 
 ## Run it
 
-Needs Godot 4.7.2 or newer, and gdtoolkit 4.5.0 for `gdformat` and `gdlint`.
+Needs Godot 4.8 or newer, and gdtoolkit 4.8.0 for `gdformat` and `gdlint`.
 
 ```sh
 cd godot
@@ -62,14 +62,14 @@ godot                                             # play the demo scene
 gdformat --check scripts/ test/
 gdlint scripts/ test/
 godot --headless --quit-after 180                 # silent past the banner = the main scene compiles
-./run_tests.sh                                    # 49 test cases, silent and exit 0 = pass
+./run_tests.sh                                    # 50 test cases, silent and exit 0 = pass
 ```
 
-`run_tests.sh` uses the display it has, or `xvfb-run` when there is none, so the mouse
-test really runs. Without either it falls back to `--headless` and that one test
+`run_tests.sh` uses the display it has, or `xvfb-run` when there is none, so the
+render test really runs. Without either it falls back to `--headless` and that one test
 reports as skipped.
 
-All 49 of Godot's GDScript warnings are set to **error**, including `untyped_declaration`,
+All 50 of Godot's GDScript warnings are set to **error**, including `untyped_declaration`,
 `inferred_declaration` and all five `unsafe_*` checks. Game code follows the
 [godot-code-style](https://github.com/mjasnikovs/godot-code-style) skill and
 suppresses nothing. Test suites relax at most two warnings at the top of a file,
@@ -85,7 +85,7 @@ more appear on one line each: the fuzzer test's `inferred_declaration`, and the
 | `test/inventory_test.gd` | array asserts, parameterized cases, fuzzers |
 | `test/turret_test.gd` | mocks, stubs, spies, `verify` |
 | `test/player_test.gd` | scene runner, frames, held input |
-| `test/menu_test.gd` | UI clicks, `do_skip` for display-only tests |
+| `test/menu_test.gd` | UI clicks, `do_skip` for the one test that needs a display |
 | `test/asserts_test.gd` | dict, vector, object, func, error, failure asserts |
 | `test/weapon_test.gd` | plain node state, signal payload asserts |
 
