@@ -248,6 +248,8 @@ func test_the_menu_is_drawn(
 	var runner: GdUnitSceneRunner = scene_runner(MENU_SCENE_PATH)
 	var menu: Menu = runner.scene()
 	await runner.simulate_frames(2)
+	# A window that is still opening skips frames, so wait for one that was drawn.
+	await RenderingServer.frame_post_draw
 	var image: Image = menu.get_viewport().get_texture().get_image()
 	# The image has no letterbox margin, so scale by its own size, not by the screen transform.
 	var image_scale: Vector2 = Vector2(image.get_size()) / menu.get_viewport().get_visible_rect().size
