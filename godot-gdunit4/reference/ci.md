@@ -71,7 +71,7 @@ converted position (`traps.md`, 3). Drawing does not, so a test that reads pixel
 fails. Two ways out:
 
 1. Run the whole thing under a virtual display:
-   `xvfb-run -a godot --quiet --audio-driver Dummy --rendering-method gl_compatibility -s ...`
+   `xvfb-run -a godot --quiet --audio-driver Dummy --rendering-driver opengl3_es -s ...`
    and drop `--ignoreHeadlessMode`.
 2. Skip the display-dependent tests:
 
@@ -85,7 +85,9 @@ This project does both, so the suite is green either way.
 
 The two driver flags are for a runner with no sound card and no Vulkan driver. Under a
 virtual display Godot tries the real ones first and prints their errors, which fails a
-silent check. `--headless` tries neither.
+silent check. `opengl3_es` rather than `opengl3`: on software rendering the desktop
+driver warns that it cannot set V-Sync, `--disable-vsync` or not. `--headless` tries
+neither.
 
 ## Strict typing next to gdUnit4
 
