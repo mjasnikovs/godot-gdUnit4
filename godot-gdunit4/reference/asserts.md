@@ -6,6 +6,10 @@ chain. All of them are read from gdUnit4 6.2.3 source.
 Shared by every family: `is_null`, `is_not_null`, `is_equal`, `is_not_equal`,
 `override_failure_message`, `append_failure_message`.
 
+Three families have stubs there that always fail with "Not implemented":
+`assert_signal` for `is_equal` and `is_not_equal`, and `assert_error` and
+`assert_failure` for all four `is_*` methods.
+
 ## assert_bool
 
 `is_true` `is_false`
@@ -59,8 +63,9 @@ order, nothing else. The `_same` variants compare by reference instead of value.
 `is_equal_approx` `is_less` `is_less_equal` `is_greater` `is_greater_equal`
 `is_between` `is_not_between`
 
-Works for every `Vector2/2i/3/3i/4/4i`. Pass `false` for `type_check` to compare a
-`Vector2` against a `Vector2i`.
+Works for every `Vector2/2i/3/3i/4/4i`. Both sides must be the same type, so convert
+first: `Vector2(cell)`. Passing `false` for `type_check` does not make a `Vector2` equal
+a `Vector2i`.
 
 ## assert_object
 
@@ -85,7 +90,7 @@ For functions returning a `GdUnitResult`.
 
 Always `await` these. `monitor_signals(source)` must be called before the emitting
 action. `wait_until(ms)` sets the timeout; the default is 2000ms and
-`is_not_emitted` always spends all of it.
+a passing `is_not_emitted` spends all of it.
 
 ## assert_func
 

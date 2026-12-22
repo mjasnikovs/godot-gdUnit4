@@ -2,6 +2,14 @@
 
 ## The invocation
 
+Import first on a fresh clone, or no `class_name` resolves and the runner exits 1:
+
+```sh
+godot --headless --import
+```
+
+Then:
+
 ```sh
 godot --headless --quiet -s addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -c -a res://test
 ```
@@ -63,8 +71,8 @@ converted position (`traps.md`, 3). Drawing does not, so a test that reads pixel
 fails. Two ways out:
 
 1. Run the whole thing under a virtual display:
-   `xvfb-run -a godot --quiet --audio-driver Dummy -s ...` and drop
-   `--ignoreHeadlessMode`.
+   `xvfb-run -a godot --quiet --audio-driver Dummy --rendering-method gl_compatibility -s ...`
+   and drop `--ignoreHeadlessMode`.
 2. Skip the display-dependent tests:
 
 ```gdscript
@@ -75,9 +83,9 @@ func test_the_menu_is_drawn(
 
 This project does both, so the suite is green either way.
 
-`--audio-driver Dummy` is for a runner with no sound card. Under a virtual display Godot
-tries the real drivers and prints their errors, which fails a silent check. `--headless`
-uses the dummy driver already.
+The two driver flags are for a runner with no sound card and no Vulkan driver. Under a
+virtual display Godot tries the real ones first and prints their errors, which fails a
+silent check. `--headless` tries neither.
 
 ## Strict typing next to gdUnit4
 

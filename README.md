@@ -58,6 +58,7 @@ Needs Godot 4.8 or newer, and gdtoolkit 4.8.0 for `gdformat` and `gdlint`.
 
 ```sh
 cd godot
+godot --headless --import                         # once, on a fresh clone
 godot                                             # play the demo scene
 gdformat --check scripts/ test/
 gdlint scripts/ test/

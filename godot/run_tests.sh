@@ -16,7 +16,8 @@ elif [ -n "${DISPLAY:-}" ]; then
 	exec "$GODOT" "${ARGS[@]}"
 elif command -v xvfb-run >/dev/null 2>&1; then
 	# No input method reaches the virtual display, and Godot warns when XMODIFIERS names one.
-	exec env -u XMODIFIERS xvfb-run -a "$GODOT" "${ARGS[@]}"
+	# A CI runner has no Vulkan driver either; asking for OpenGL up front keeps Godot quiet.
+	exec env -u XMODIFIERS xvfb-run -a "$GODOT" --rendering-method gl_compatibility "${ARGS[@]}"
 else
 	exec "$GODOT" --headless "${ARGS[@]}" --ignoreHeadlessMode
 fi

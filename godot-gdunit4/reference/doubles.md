@@ -7,12 +7,14 @@ behaviour.
 |---|---|---|---|
 | `mock(Weapon)` | no | yes | a class |
 | `spy(instance)` | yes | yes | an instance |
-| `do_return(v).on(m)` | — | — | stubs one method on a mock or spy |
+| `do_return(v).on(m)` | — | — | stubs one method on a mock |
 
 ## Mock
 
 `mock(clazz)` builds a fake. Every method returns the type default: `false`, `0`,
-`""`, `null`. Nothing in the real script runs.
+`""`, `null`. No real
+method body runs. Field initialisers and `_init` do, so a property holds its real
+initial value.
 
 ```gdscript
 	var weapon: Weapon = mock(Weapon)
@@ -50,12 +52,15 @@ with the test; the suite reports 0 orphans.
 	stub.can_fire()
 ```
 
+A spy cannot be stubbed: `on(spy)` prints an error and the real answer stays. Use
+`mock(Weapon, CALL_REAL_FUNC)` and stub that.
+
 The stub is per mock, not per class. Stubbing does not count as an interaction.
 
 ## Spy
 
-`spy(instance)` wraps a live object. The real body runs, so real side effects
-happen, and the call is recorded on the way through.
+`spy(instance)` makes a recording copy of a live object. The real body runs on the
+copy and the call is recorded. The original does not change.
 
 ```gdscript
 	var real: Weapon = auto_free(Weapon.new())

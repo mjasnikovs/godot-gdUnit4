@@ -33,7 +33,7 @@ declaration has no cast and no warning:
 `GdUnitTestCIRunner._ready()` calls `_executor.fail_fast(true)`.
 
 Measured: a suite with 7 test functions and one failure in the middle reported
-`Executed test cases : (4/4)`. The four tests after the failure never ran, and the
+`Executed test cases : (4/4)`. The three tests after the failure never ran, and the
 summary looked like a small suite rather than a truncated one.
 
 Fix: `-c` (`--continue`) to run the whole set.
@@ -84,6 +84,7 @@ Source, `GdUnitSceneRunnerImpl.gd:118`:
 func simulate_action_pressed(action: String, event_index := -1) -> GdUnitSceneRunner:
 	simulate_action_press(action, event_index)
 	simulate_action_release(action, event_index)
+	return self
 ```
 
 Measured: `simulate_action_pressed(&"dpad_right")` followed by
@@ -93,7 +94,7 @@ when the first frame ran.
 Fix: `simulate_action_press` → `simulate_frames` → `simulate_action_release`.
 Same shape for `simulate_key_pressed` and `simulate_mouse_button_pressed`.
 
-## 6. is_not_emitted spends the whole timeout
+## 6. A passing is_not_emitted spends the whole timeout
 
 | Call | Measured |
 |---|---|

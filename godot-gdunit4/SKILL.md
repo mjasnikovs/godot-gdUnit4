@@ -17,7 +17,7 @@ description: >
 Verified against Godot 4.8 and gdUnit4 6.2.3 by building the project in `godot/`
 and running it. 50 test cases, green headless and under a display.
 
-On Godot 4.8, do not stay on gdUnit4 6.2.1. Its mocks work, but each one prints
+On Godot 4.8, do not stay on gdUnit4 6.2.1. Its mocks and spies work, but each one prints
 `ERROR: Parameter "type" is null`. 6.2.3 prints nothing.
 
 A test suite is one script that `extends GdUnitTestSuite`. Every function named
@@ -60,8 +60,8 @@ test with `runner.find_child(...)`; it may emit an engine signal the scene decla
 such as a `Button`'s `pressed`, to stand in for the input; and a suite omits
 `class_name`, because gdUnit4 finds it by path.
 
-`print` stays out: a failed assert is the report. The `is_instance_valid(self)` guard
-after an `await` is for game code; a suite is not freed while it waits.
+`print` stays out: a failed assert is the report. The `is_inside_tree()` guard
+after an `await` is for game code; a suite stays in the tree while it waits.
 
 Doubles stay typed: read `mock`, `verify` and `on` into typed locals (below). Type
 `_test_parameters`, `_do_skip` and `fuzzer_iterations` too. Two cases keep a
@@ -126,7 +126,7 @@ func test_damaged_signal_carries_amount() -> void:
 	await assert_signal(monitored).is_emitted("damaged", [15])
 ```
 
-`is_not_emitted` has nothing to wait for, so it burns the whole timeout — 2000ms
+A passing `is_not_emitted` has nothing to wait for, so it burns the whole timeout — 2000ms
 by default. Measured: 2s 9ms, against 112ms with `wait_until(100)`.
 
 ```gdscript
@@ -135,7 +135,8 @@ by default. Measured: 2s 9ms, against 112ms with `wait_until(100)`.
 
 ## Mocks, stubs and spies
 
-A **mock** is a fake. It runs no real code and returns type defaults. `do_return`
+A **mock** is a fake. It runs no real method body and returns type defaults. Field
+initialisers and `_init` do run. `do_return`
 fixes one method's answer.
 
 ```gdscript
@@ -162,7 +163,8 @@ receiver:
 	verify(weapon, 2).fire(any_vector2())
 ```
 
-A **spy** wraps a real instance. Real code runs and calls are still recorded.
+A **spy** is a recording copy of a real instance. Real code runs on the copy, and the
+original does not change.
 
 ```gdscript
 	var real: Weapon = auto_free(Weapon.new())
@@ -288,9 +290,13 @@ stops the test from running.
 
 ## Running it
 
+Import once on a fresh clone, `godot --headless --import`. Without it no `class_name`
+resolves and the runner exits 1.
+
 ```sh
 godot --headless --quiet -s addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -c -a res://test
-xvfb-run -a godot --quiet --audio-driver Dummy -s addons/gdUnit4/bin/GdUnitCmdTool.gd -c -a res://test
+xvfb-run -a godot --quiet --audio-driver Dummy --rendering-method gl_compatibility \
+	-s addons/gdUnit4/bin/GdUnitCmdTool.gd -c -a res://test
 ```
 
 Headless is refused without `--ignoreHeadlessMode` (exit 103). `-c` is not
@@ -298,8 +304,9 @@ optional in practice: without it the runner is **fail-fast** and stops at the
 first failing test, so the run looks small rather than truncated. `--quiet` is
 Godot's: it drops gdUnit4's report from stdout, so a pass prints nothing past the
 banner. Errors still reach stderr, the exit code is the verdict, and
-`reports/` holds the detail. `--audio-driver Dummy` stops Godot printing sound card
-errors on a machine without one; `--headless` implies it.
+`reports/` holds the detail. Under `xvfb-run`, `--audio-driver Dummy` and
+`--rendering-method gl_compatibility` stop Godot printing errors on a machine with no
+sound card or Vulkan driver. `--headless` needs neither.
 
 A path with no suites in it **exits 0**. A typo in `-a` looks like a pass.
 
