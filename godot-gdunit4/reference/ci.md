@@ -71,7 +71,7 @@ converted position (`traps.md`, 3, which also covers a project without stretch).
 fails. Two ways out:
 
 1. Run the whole thing under a virtual display:
-   `LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --quiet --audio-driver Dummy --rendering-driver opengl3_es -s ...`
+   `env -u XMODIFIERS LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --quiet --audio-driver Dummy --rendering-driver opengl3_es -s ...`
    and drop `--ignoreHeadlessMode`.
 2. Skip the display-dependent tests:
 

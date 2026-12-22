@@ -301,7 +301,7 @@ resolves and the runner exits 1.
 
 ```sh
 godot --headless --quiet -s addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -c -a res://test
-LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --quiet --audio-driver Dummy --rendering-driver opengl3_es \
+env -u XMODIFIERS LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --quiet --audio-driver Dummy --rendering-driver opengl3_es \
 	-s addons/gdUnit4/bin/GdUnitCmdTool.gd -c -a res://test
 ```
 
