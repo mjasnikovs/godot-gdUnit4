@@ -163,8 +163,9 @@ receiver:
 	verify(weapon, 2).fire(any_vector2())
 ```
 
-A **spy** is a recording copy of a real instance. Real code runs on the copy, and the
-original does not change. A spy on a scene instance is the exception: it is the same node.
+A **spy** is a recording copy of a real instance. Real code runs on the copy. The
+original keeps its own numbers and strings, but arrays, dictionaries and object
+references are shared. A spy on a scene instance is the exception: it is the same node.
 
 ```gdscript
 	var real: Weapon = auto_free(Weapon.new())

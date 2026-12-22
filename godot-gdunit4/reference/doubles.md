@@ -60,7 +60,8 @@ The stub is per mock, not per class. Stubbing does not count as an interaction.
 ## Spy
 
 `spy(instance)` makes a recording copy of a live object. The real body runs on the
-copy and the call is recorded. The original does not change.
+copy and the call is recorded. The original keeps its own numbers and strings. Arrays,
+dictionaries and object references are shared, so a change to one shows in both.
 
 A scene instance is the exception. `spy(scene.instantiate())` swaps the script on that
 node and returns the same node, so there is no untouched original.
