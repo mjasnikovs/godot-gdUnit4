@@ -51,7 +51,9 @@ func test_the_menu_is_drawn(
 	var menu: Menu = runner.scene()
 	await runner.simulate_frames(2)
 	var image: Image = menu.get_viewport().get_texture().get_image()
-	var center: Vector2 = menu.get_viewport().get_screen_transform() * menu.play_button.get_global_rect().get_center()
+	# The image has no letterbox margin, so scale by its own size, not by the screen transform.
+	var image_scale: Vector2 = Vector2(image.get_size()) / menu.get_viewport().get_visible_rect().size
+	var center: Vector2 = menu.play_button.get_global_rect().get_center() * image_scale
 	# The menu's corner is empty, so it holds the clear colour.
 	var background: Color = image.get_pixel(0, 0)
 	assert_that(image.get_pixel(int(center.x), int(center.y))).is_not_equal(background)
