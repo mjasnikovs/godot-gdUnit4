@@ -61,6 +61,11 @@ The framework's banner is wrong about input. What differs is the window: under
 outside it. The converted position there is `(14, 21.2)`, and the click lands. An
 earlier version of this page blamed the display; it had clicked the wrong pixel.
 
+That works because this project stretches its viewport. With the default, no stretch,
+the viewport is 64x64 as well. Measured: a button at `(200, 100)` was never hovered.
+After `get_tree().root.size` was set to 1152x648, before the scene loaded, the same
+click landed.
+
 What headless cannot do is draw. `get_viewport().get_texture().get_image()` returns
 null and prints an error. A test that reads pixels needs a display.
 

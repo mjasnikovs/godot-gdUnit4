@@ -164,7 +164,7 @@ receiver:
 ```
 
 A **spy** is a recording copy of a real instance. Real code runs on the copy, and the
-original does not change.
+original does not change. A spy on a scene instance is the exception: it is the same node.
 
 ```gdscript
 	var real: Weapon = auto_free(Weapon.new())
@@ -230,7 +230,9 @@ mouse at window (60,60). Let Godot do the maths:
 
 Action events, key events and mouse clicks all work under `--headless` — measured, and
 contrary to the framework's own warning banner. The headless window is 64x64, so a
-hardcoded window position misses there. The conversion above lands in both.
+hardcoded window position misses there. In a project that stretches its viewport, like
+this one, the conversion above lands in both. Without stretch the viewport itself is
+64x64, so set `get_tree().root.size` to the real window size before loading the scene.
 
 ## Skipping a test that needs a display
 
@@ -243,9 +245,13 @@ func test_the_menu_is_drawn(
 	_do_skip: bool = DisplayServer.get_name() == "headless", _skip_reason: String = "headless renders no image"
 ) -> void:
 	var runner: GdUnitSceneRunner = scene_runner(MENU_SCENE_PATH)
+	var menu: Menu = runner.scene()
 	await runner.simulate_frames(2)
-	var image: Image = runner.scene().get_viewport().get_texture().get_image()
-	assert_object(image).is_not_null()
+	var image: Image = menu.get_viewport().get_texture().get_image()
+	var center: Vector2 = menu.get_viewport().get_screen_transform() * menu.play_button.get_global_rect().get_center()
+	# The menu's corner is empty, so it holds the clear colour.
+	var background: Color = image.get_pixel(0, 0)
+	assert_that(image.get_pixel(int(center.x), int(center.y))).is_not_equal(background)
 ```
 
 Headless reports it as skipped and exits 0. Under `xvfb-run` it runs for real.

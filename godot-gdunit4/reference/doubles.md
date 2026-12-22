@@ -62,6 +62,9 @@ The stub is per mock, not per class. Stubbing does not count as an interaction.
 `spy(instance)` makes a recording copy of a live object. The real body runs on the
 copy and the call is recorded. The original does not change.
 
+A scene instance is the exception. `spy(scene.instantiate())` swaps the script on that
+node and returns the same node, so there is no untouched original.
+
 ```gdscript
 	var real: Weapon = auto_free(Weapon.new())
 	add_child(real)

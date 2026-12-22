@@ -67,7 +67,7 @@ JUnit.
 ## The display problem
 
 Input works under `--headless`: action events, key events, and mouse clicks at a
-converted position (`traps.md`, 3). Drawing does not, so a test that reads pixels
+converted position (`traps.md`, 3, which also covers a project without stretch). Drawing does not, so a test that reads pixels
 fails. Two ways out:
 
 1. Run the whole thing under a virtual display:
