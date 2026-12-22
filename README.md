@@ -35,7 +35,7 @@ That `@warning_ignore_start` line is not decoration. This project sets all 50
 GDScript warnings to error, and without it the test file does not load at all. A
 suite that awaits adds a second, for `redundant_await`.
 
-## The ten traps
+## The eleven traps
 
 | # | Trap | Symptom | Fix |
 |---|---|---|---|
@@ -49,6 +49,7 @@ suite that awaits adds a second, for `redundant_await`.
 | 8 | Typed fuzzer parameter | `Nonexistent function 'new'` at runtime | keep `:=` on the fuzzer only |
 | 9 | Unknown test argument | test silently skipped | only 6 argument names are recognised |
 | 10 | `@export` node path in a `.tscn` | reads back `<null>` after instantiate | `node_paths=PackedStringArray(...)` on the node line |
+| 11 | Editor shortcuts on gdUnit4 6.2.3 | Stop does nothing, the run goes on | the inspector's Run, Debug and Stop buttons |
 
 Trap 1 is the one that stops you starting. Trap 7 is the one that ships.
 

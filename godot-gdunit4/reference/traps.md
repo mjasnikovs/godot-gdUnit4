@@ -181,3 +181,37 @@ health = NodePath("Health")
 
 The editor writes that header when you drag a node into the slot. A hand-written
 `.tscn` forgets it. So the fix is the header, not a `$Health` path in the script.
+
+## 11. Stop fails in the editor on 6.2.3 (regression)
+
+Measured in the editor under `xvfb-run`, with a test that runs for 50 seconds. "Button"
+is the inspector's own button, or the handler call it makes.
+
+| Started by | Then | 6.2.1 | 6.2.3 |
+|---|---|---|---|
+| button | Stop button | not run | stops |
+| button | Alt+F8 | stops | **keeps running** |
+| Alt+F7 | Alt+F8 | stops | **keeps running** |
+| Alt+F7 | Stop button | stops | **keeps running** |
+| Alt+F5 or Alt+F6 | Stop button | not run | **keeps running** |
+| button | Expand All, Stop button | stops | **keeps running** |
+| button | Collapse All, Stop button | not run | **keeps running** |
+| Alt+F7 | the tests finish | scene closes | **scene stays open** |
+
+Alt+F8 on 6.2.3 only prints this:
+
+```
+ERROR: No not call `GdUnitCommandStopTestSession` direcly!
+```
+
+`GdUnitBaseCommand._shortcut_input` calls `execute()` itself, so
+`GdUnitCommandHandler._running_command` stays `null` and Stop has nothing to stop.
+Expand All and Collapse All go through the handler and replace the run stored there.
+The change is upstream commit `9bff8ead`, first released in 6.2.2. `master` at
+`0cd4eb792` (2026-12-18) still fails.
+
+Fix: select the tests in the inspector tree and use its Run, Debug and Stop buttons.
+The Run Overall button is hidden by default.
+
+If an Alt+F7 run is already stuck, Godot's own Stop (F8) ends it. Alt+F7 does nothing
+after that. Measured: the inspector's Debug and Stop buttons still work.

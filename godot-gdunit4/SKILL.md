@@ -20,6 +20,11 @@ and running it. 50 test cases, green headless and under a display.
 On Godot 4.8, do not stay on gdUnit4 6.2.1. Its mocks and spies work, but each one prints
 `ERROR: Parameter "type" is null`. 6.2.3 prints nothing.
 
+6.2.3 has a regression in the editor. Start and stop runs with the inspector's buttons,
+not with Alt+F5, Alt+F6, Alt+F7 or Alt+F8, and leave Expand All and Collapse All alone
+during a run. Otherwise Stop does nothing (`reference/traps.md`, 11). The command line
+is not affected.
+
 A test suite is one script that `extends GdUnitTestSuite`. Every function named
 `test_*` is a test. There is no registration, no manifest, no runner class.
 
