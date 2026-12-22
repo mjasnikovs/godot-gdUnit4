@@ -295,7 +295,7 @@ resolves and the runner exits 1.
 
 ```sh
 godot --headless --quiet -s addons/gdUnit4/bin/GdUnitCmdTool.gd --ignoreHeadlessMode -c -a res://test
-xvfb-run -a godot --quiet --audio-driver Dummy --rendering-driver opengl3_es \
+LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a godot --quiet --audio-driver Dummy --rendering-driver opengl3_es \
 	-s addons/gdUnit4/bin/GdUnitCmdTool.gd -c -a res://test
 ```
 
@@ -304,9 +304,9 @@ optional in practice: without it the runner is **fail-fast** and stops at the
 first failing test, so the run looks small rather than truncated. `--quiet` is
 Godot's: it drops gdUnit4's report from stdout, so a pass prints nothing past the
 banner. Errors still reach stderr, the exit code is the verdict, and
-`reports/` holds the detail. Under `xvfb-run`, `--audio-driver Dummy` and
-`--rendering-driver opengl3_es` stop Godot printing errors on a machine with no
-sound card or Vulkan driver. `--headless` needs neither.
+`reports/` holds the detail. The extra settings on the
+`xvfb-run` line stop Godot printing errors on a machine with no sound card or GPU. They
+need the `libegl1` package. `--headless` needs none of it.
 
 A path with no suites in it **exits 0**. A typo in `-a` looks like a pass.
 

@@ -26,8 +26,8 @@ jobs:
           sudo chmod +x /usr/local/bin/godot
           godot --version
 
-      - name: Install xvfb
-        run: sudo apt-get update && sudo apt-get install -y xvfb
+      - name: Install xvfb and EGL
+        run: sudo apt-get update && sudo apt-get install -y xvfb libegl1
 
       - name: Install gdtoolkit
         run: pip install "gdtoolkit==4.8.0"
